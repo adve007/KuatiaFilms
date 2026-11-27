@@ -166,7 +166,7 @@ public class RegistroPeliculaService {
         if (nuevoEstado == EstadoRegistro.VISTA && registro.getEstado() != EstadoRegistro.VISTA) {
             registro.marcarComoVista();
         } else if (nuevoEstado == EstadoRegistro.PENDIENTE && registro.getEstado() == EstadoRegistro.VISTA) {
-            throw new ReglaNegocioException("Una película marcada como VISTA no puede volver a PENDIENTE");
+            registro.volverAPendiente();
         }
 
         if (Boolean.TRUE.equals(favorito)) {
@@ -175,8 +175,10 @@ public class RegistroPeliculaService {
             registro.quitarDeFav();
         }
 
-        if (puntuacion != null || resenhaLimpia != null) {
-            int puntEfectiva = (puntuacion != null) ? puntuacion : 3;
+        if (registro.getEstado() == EstadoRegistro.VISTA && (puntuacion != null || resenhaLimpia != null)) {
+            int puntEfectiva = (puntuacion != null)
+                    ? puntuacion
+                    : (registro.getPuntuacion() != null ? registro.getPuntuacion() : 3);
             registro.calificar(puntEfectiva, resenhaLimpia);
         }
     }

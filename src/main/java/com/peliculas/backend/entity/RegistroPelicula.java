@@ -78,6 +78,12 @@ public class RegistroPelicula {
         this.estado = EstadoRegistro.VISTA;
     }
 
+    public void volverAPendiente() {
+        this.estado = EstadoRegistro.PENDIENTE;
+        this.puntuacion = null;
+        this.resenha = null;
+    }
+
     public void calificar(int puntuacion, String resenha) {
         if (this.estado != EstadoRegistro.VISTA) {
             throw new IllegalStateException("No es posible calificar la película si no fue marcada como VISTA");
