@@ -1,10 +1,11 @@
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Pelicula, PeliculaRequest, EstadoRegistro } from '../../core/models/pelicula.model';
+import { Pelicula, PeliculaRequest, EstadoRegistro, RegistroPelicula } from '../../core/models/pelicula.model';
 import { PeliculaService } from '../../core/services/pelicula.service';
 import { RegistroService } from '../../core/services/registro.service';
 import { AuthService } from '../../core/services/auth.service';
+
 
 @Component({
   selector: 'app-catalogo',
@@ -92,11 +93,23 @@ import { AuthService } from '../../core/services/auth.service';
           <p class="codigo muted" *ngIf="p.codigoExterno">Código: {{ p.codigoExterno }}</p>
 
           <div class="card-actions">
-            <button type="button" class="btn-outline" (click)="agregarARegistro(p, 'PENDIENTE')">
-              + Pendiente
+            <button
+              type="button"
+              class="btn-estado"
+              [class.activo-pendiente]="obtenerEstadoDePelicula(p.id) === 'PENDIENTE'"
+              [disabled]="procesandoPeliculaId === p.id"
+              (click)="toggleEstado(p, 'PENDIENTE')"
+            >
+              {{ obtenerEstadoDePelicula(p.id) === 'PENDIENTE' ? '✓ Pendiente' : 'Pendiente' }}
             </button>
-            <button type="button" class="btn-outline" (click)="agregarARegistro(p, 'VISTA')">
-              ✓ Marcar vista
+            <button
+              type="button"
+              class="btn-estado"
+              [class.activo-vista]="obtenerEstadoDePelicula(p.id) === 'VISTA'"
+              [disabled]="procesandoPeliculaId === p.id"
+              (click)="toggleEstado(p, 'VISTA')"
+            >
+              {{ obtenerEstadoDePelicula(p.id) === 'VISTA' ? '✓ Vista' : 'Marcar vista' }}
             </button>
           </div>
 
@@ -212,7 +225,28 @@ import { AuthService } from '../../core/services/auth.service';
       margin-bottom: 1rem;
       font-size: 0.9rem;
     }
-    //etiquetas se envuelven si hay varias
+    .btn-estado {
+      flex: 1;
+      background: #2c3440;
+      color: #def;
+      border: 1px solid #445566;
+      padding: 0.5rem 0.65rem;
+      border-radius: 5px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-estado.activo-pendiente {
+      background: rgba(64, 188, 244, 0.18);
+      border-color: #40bcf4;
+      color: #7cd4fc;
+    }
+    .btn-estado.activo-vista {
+      background: rgba(0, 224, 84, 0.18);
+      border-color: #00e054;
+      color: #4df58b;
+    }
+
     .tags-row { display: flex; flex-wrap: wrap; gap: 0.3rem; }
     
     .mensaje.ok { background: rgba(22, 163, 74, 0.18); border: 1px solid #22c55e; color: #bbf7d0; }
@@ -227,6 +261,8 @@ export class CatalogoComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
 
   peliculas: Pelicula[] = [];
+  registrosUsuario: RegistroPelicula[] = [];
+  procesandoPeliculaId: number | null = null;
   cargando = false;
   guardandoPelicula = false;
   mostrarFormPelicula = false;
@@ -241,6 +277,7 @@ export class CatalogoComponent implements OnInit {
 
   ngOnInit(): void {
     this.cargarPeliculas();
+    this.cargarRegistrosUsuario();
   }
 
   separarGeneros(generoRaw: string | null | undefined): string[] {
@@ -294,6 +331,106 @@ export class CatalogoComponent implements OnInit {
       this.cdr.detectChanges();
     }
   });
+  }
+
+  cargarRegistrosUsuario(): void {
+    const usuarioId = this.authService.obtenerUsuarioId();
+    if (!usuarioId) return;
+    this.registroService.listar(usuarioId).subscribe({
+      next: (data) => {
+        this.registrosUsuario = data;
+        this.cdr.detectChanges();
+      },
+      error: () => {}
+    });
+  }
+
+  obtenerRegistroDePelicula(peliculaId: number): RegistroPelicula | undefined {
+    return this.registrosUsuario.find((r) => r.peliculaId === peliculaId);
+  }
+
+  obtenerEstadoDePelicula(peliculaId: number): EstadoRegistro | null {
+    return this.obtenerRegistroDePelicula(peliculaId)?.estado ?? null;
+  }
+
+  toggleEstado(pelicula: Pelicula, estadoObjetivo: EstadoRegistro): void {
+    this.limpiarMensajes();
+    const usuarioId = this.authService.obtenerUsuarioId();
+    if (!usuarioId) {
+      this.mensajeError = 'No se encontró el usuario activo.';
+      this.cdr.detectChanges();
+      return;
+    }
+
+    this.procesandoPeliculaId = pelicula.id;
+    const existente = this.obtenerRegistroDePelicula(pelicula.id);
+
+    // Si ya está en ese mismo estado, se quita el registro (toggle off)
+    if (existente && existente.estado === estadoObjetivo) {
+      this.registroService.eliminar(existente.id).subscribe({
+        next: () => {
+          this.registrosUsuario = this.registrosUsuario.filter((r) => r.id !== existente.id);
+          this.procesandoPeliculaId = null;
+          this.mensajeExito = `Se quitó "${pelicula.titulo}" de ${estadoObjetivo}.`;
+          this.cdr.detectChanges();
+        },
+        error: (err) => {
+          this.procesandoPeliculaId = null;
+          this.mensajeError = err?.error?.message || 'No se pudo quitar el registro.';
+          this.cdr.detectChanges();
+        }
+      });
+      return;
+    }
+
+    // Si ya existía con el otro estado (ej. PENDIENTE -> VISTA), pasa al último elegido
+    if (existente) {
+      this.registroService.actualizar(existente.id, {
+        usuarioId: existente.usuarioId,
+        peliculaId: existente.peliculaId,
+        estado: estadoObjetivo,
+        puntuacion: null,
+        favorito: existente.favorito,
+        resenha: null
+      }).subscribe({
+        next: (actualizado) => {
+          this.registrosUsuario = this.registrosUsuario.map((r) =>
+            r.id === actualizado.id ? actualizado : r
+          );
+          this.procesandoPeliculaId = null;
+          this.mensajeExito = `"${pelicula.titulo}" cambió a ${estadoObjetivo}.`;
+          this.cdr.detectChanges();
+        },
+        error: (err) => {
+          this.procesandoPeliculaId = null;
+          this.mensajeError = err?.error?.message || 'No se pudo cambiar el estado.';
+          this.cdr.detectChanges();
+        }
+      });
+      return;
+    }
+
+    // Si no existía, lo crea con puntuacion en null (sin puntaje por defecto)
+    this.registroService.crear({
+      usuarioId,
+      peliculaId: pelicula.id,
+      estado: estadoObjetivo,
+      puntuacion: null,
+      favorito: false,
+      resenha: null
+    }).subscribe({
+      next: (creado) => {
+        this.registrosUsuario = [...this.registrosUsuario, creado];
+        this.procesandoPeliculaId = null;
+        this.mensajeExito = `"${pelicula.titulo}" marcada como ${estadoObjetivo}.`;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.procesandoPeliculaId = null;
+        this.mensajeError = err?.error?.message || 'No se pudo registrar la película.';
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   abrirFormularioNueva(): void {
