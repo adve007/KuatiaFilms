@@ -82,7 +82,9 @@ import { AuthService } from '../../core/services/auth.service';
       <div class="cards-grid" *ngIf="!cargando">
         <article class="card" *ngFor="let p of peliculasFiltradas">
           <div class="card-top">
-            <span class="badge">{{ p.genero }}</span>
+            <div class="tags-row">
+            <span class="badge" *ngFor="let gen of separarGeneros(p.genero)">{{ gen }}</span>
+          </div>
             <span class="muted">{{ p.anho }} · {{ p.duracionMin }} min</span>
           </div>
           <h3>{{ p.titulo }}</h3>
@@ -210,6 +212,9 @@ import { AuthService } from '../../core/services/auth.service';
       margin-bottom: 1rem;
       font-size: 0.9rem;
     }
+    //etiquetas se envuelven si hay varias
+    .tags-row { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+    
     .mensaje.ok { background: rgba(22, 163, 74, 0.18); border: 1px solid #22c55e; color: #bbf7d0; }
     .mensaje.error { background: rgba(239, 68, 68, 0.18); border: 1px solid #ef4444; color: #fecaca; }
   `]
@@ -238,15 +243,35 @@ export class CatalogoComponent implements OnInit {
     this.cargarPeliculas();
   }
 
+  separarGeneros(generoRaw: string | null | undefined): string[] {
+    if (!generoRaw) return [];
+    return generoRaw
+      .split(',')
+      .map((g) => g.trim())
+      .filter((g) => g.length > 0);
+  }
+
+  //generos individuales en el desplegable y filtro del catalogo
   get generosDisponibles(): string[] {
-    const set = new Set(this.peliculas.map((p) => p.genero).filter(Boolean));
-    return Array.from(set).sort((a, b) => a.localeCompare(b));
+    const mapa = new Map<string, string>();
+    for (const p of this.peliculas) {
+      for (const gen of this.separarGeneros(p.genero)) {
+        const clave = gen.toLowerCase();
+        if (!mapa.has(clave)) {
+          mapa.set(clave, gen);
+        }
+      }
+    }
+    return Array.from(mapa.values()).sort((a, b) => a.localeCompare(b));
   }
 
   get peliculasFiltradas(): Pelicula[] {
     const texto = this.filtroTexto.trim().toLowerCase();
+    const generoSel = this.filtroGenero.trim().toLowerCase();
+
     return this.peliculas.filter((p) => {
-      const coincideGenero = !this.filtroGenero || p.genero === this.filtroGenero;
+      const generosPelicula = this.separarGeneros(p.genero).map((g) => g.toLowerCase());
+      const coincideGenero = !generoSel || generosPelicula.includes(generoSel);
       const coincideTexto =
         !texto ||
         p.titulo.toLowerCase().includes(texto) ||
