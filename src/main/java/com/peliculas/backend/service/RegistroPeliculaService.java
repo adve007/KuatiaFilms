@@ -176,10 +176,10 @@ public class RegistroPeliculaService {
         }
 
         if (registro.getEstado() == EstadoRegistro.VISTA && (puntuacion != null || resenhaLimpia != null)) {
-            int puntEfectiva = (puntuacion != null)
-                    ? puntuacion
-                    : (registro.getPuntuacion() != null ? registro.getPuntuacion() : 3);
-            registro.calificar(puntEfectiva, resenhaLimpia);
+            Integer puntEfectiva = (puntuacion != null) ? puntuacion : registro.getPuntuacion();
+            if (puntEfectiva != null) {
+                registro.calificar(puntEfectiva, resenhaLimpia);
+            }
         }
     }
 
