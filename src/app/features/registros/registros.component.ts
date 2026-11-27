@@ -30,7 +30,6 @@ import { AuthService } from '../../core/services/auth.service';
                 <h3>{{ r.tituloPelicula }}</h3>
                 <p class="muted">{{ r.generoPelicula }} · Dir. {{ r.directorPelicula }}</p>
                 <p class="resenha" *ngIf="r.resenha">“{{ r.resenha }}”</p>
-                <p class="muted small" *ngIf="r.puntuacion">Puntuación actual: {{ r.puntuacion }} / 5</p>
               </div>
 
               <div class="acciones-rapidas">
@@ -58,8 +57,9 @@ import { AuthService } from '../../core/services/auth.service';
             <div class="editor-box" *ngIf="editandoRegistroId === r.id">
               <div class="editor-grid">
                 <label>
-                  Puntuación (1 a 5)
+                  Puntuación (opcional, 1 a 5)
                   <select [(ngModel)]="editPuntuacion">
+                    <option [ngValue]="null">Sin puntuación</option>
                     <option [ngValue]="1">1</option>
                     <option [ngValue]="2">2</option>
                     <option [ngValue]="3">3</option>
@@ -233,7 +233,7 @@ export class RegistrosComponent implements OnInit {
   cargandoRecomendaciones = false;
 
   editandoRegistroId: number | null = null;
-  editPuntuacion = 4;
+  editPuntuacion: number | null = null;
   editResenha = '';
 
   mensajeExito = '';
@@ -342,10 +342,11 @@ export class RegistrosComponent implements OnInit {
     this.limpiarMensajes();
     if (r.estado !== 'VISTA') {
       this.mensajeError = 'Primero debes marcar la película como VISTA para calificarla o reseñarla.';
+      this.cdr.detectChanges();
       return;
     }
     this.editandoRegistroId = r.id;
-    this.editPuntuacion = r.puntuacion ?? 4;
+    this.editPuntuacion = r.puntuacion;
     this.editResenha = r.resenha ?? '';
   }
 
