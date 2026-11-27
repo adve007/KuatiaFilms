@@ -114,29 +114,42 @@ public class RegistroPeliculaService {
 
             if (esRelevante) {
                 if (p.getGenero() != null) {
-                    generosPreferidos.add(p.getGenero().trim().toLowerCase(Locale.ROOT));
+                    for (String g : p.getGenero().split(",")) {
+                        if (!g.isBlank()) {
+                            generosPreferidos.add(g.trim().toLowerCase(Locale.ROOT));
+                        }
+                    }
                 }
-                if (p.getDirector() != null) {
+                if (p.getDirector() != null && !p.getDirector().isBlank()) {
                     directoresPreferidos.add(p.getDirector().trim().toLowerCase(Locale.ROOT));
                 }
             }
         }
 
-        List<Pelicula> catalogo = peliculaRepository.findAll();
-
-        List<Pelicula> candidatas = catalogo.stream()
+        List<Pelicula> noRegistradas = peliculaRepository.findAll().stream()
                 .filter(p -> !idsYaRegistrados.contains(p.getId()))
+                .toList();
+
+        List<Pelicula> afines = noRegistradas.stream()
                 .filter(p -> {
-                    if (generosPreferidos.isEmpty() && directoresPreferidos.isEmpty()) {
-                        return true;
+                    boolean coincideGenero = false;
+                    if (p.getGenero() != null) {
+                        for (String g : p.getGenero().split(",")) {
+                            if (generosPreferidos.contains(g.trim().toLowerCase(Locale.ROOT))) {
+                                coincideGenero = true;
+                                break;
+                            }
+                        }
                     }
-                    String gen = p.getGenero() != null ? p.getGenero().trim().toLowerCase(Locale.ROOT) : "";
                     String dir = p.getDirector() != null ? p.getDirector().trim().toLowerCase(Locale.ROOT) : "";
-                    return generosPreferidos.contains(gen) || directoresPreferidos.contains(dir);
+                    boolean coincideDirector = !dir.isEmpty() && directoresPreferidos.contains(dir);
+                    return coincideGenero || coincideDirector;
                 })
                 .toList();
 
-        return candidatas.stream()
+        List<Pelicula> resultado = !afines.isEmpty() ? afines : noRegistradas;
+
+        return resultado.stream()
                 .map(peliculaService::toResponse)
                 .toList();
     }
