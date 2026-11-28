@@ -80,6 +80,7 @@ public class RegistroPelicula {
 
     public void volverAPendiente() {
         this.estado = EstadoRegistro.PENDIENTE;
+        this.favorito = false;
         this.puntuacion = null;
         this.resenha = null;
     }

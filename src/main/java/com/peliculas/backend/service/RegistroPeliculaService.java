@@ -183,6 +183,9 @@ public class RegistroPeliculaService {
         }
 
         if (Boolean.TRUE.equals(favorito)) {
+            if (registro.getEstado() != EstadoRegistro.VISTA) {
+                throw new ReglaNegocioException("Solo puedes marcar como favorita una película que ya marcaste como VISTA.");
+            }
             registro.marcarComoFav();
         } else {
             registro.quitarDeFav();
