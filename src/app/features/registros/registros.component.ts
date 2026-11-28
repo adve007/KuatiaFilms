@@ -122,7 +122,25 @@ import { AuthService } from '../../core/services/auth.service';
             <span class="badge">{{ p.genero }}</span>
             <h3>{{ p.titulo }}</h3>
             <p class="muted">{{ p.director }} · {{ p.anho }} · {{ p.duracionMin }} min</p>
+
+            <div class="rec-actions">
+              <button
+                type="button"
+                class="btn-secondary sm"
+                (click)="registrarRecomendacion(p, 'PENDIENTE')"
+              >
+                + Pendiente
+              </button>
+              <button
+                type="button"
+                class="btn-primary sm"
+                (click)="registrarRecomendacion(p, 'VISTA')"
+              >
+                ✓ Vista
+              </button>
+            </div>
           </div>
+
           <p class="muted" *ngIf="recomendaciones.length === 0">
             No hay nuevas recomendaciones por mostrar en este momento.
           </p>
@@ -235,6 +253,18 @@ import { AuthService } from '../../core/services/auth.service';
     }
     .mensaje.ok { background: rgba(22, 163, 74, 0.18); border: 1px solid #22c55e; color: #bbf7d0; }
     .mensaje.error { background: rgba(239, 68, 68, 0.18); border: 1px solid #ef4444; color: #fecaca; }
+
+    .rec-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .rec-actions button {
+      flex: 1;
+      padding: 5px 8px;
+      font-size: 12px;
+    }
   `]
 })
 export class RegistrosComponent implements OnInit {
@@ -400,6 +430,37 @@ export class RegistrosComponent implements OnInit {
       },
       error: (err) => {
         this.mensajeError = err?.error?.message || 'No se pudo eliminar el registro.';
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  registrarRecomendacion(pelicula: Pelicula, estado: EstadoRegistro): void {
+    this.limpiarMensajes();
+    const usuarioId = this.authService.obtenerUsuarioId();
+    if (!usuarioId) {
+      this.mensajeError = 'No hay usuario autenticado.';
+      this.cdr.detectChanges();
+      return;
+    }
+
+    this.registroService.crear({
+      usuarioId,
+      peliculaId: pelicula.id,
+      estado,
+      puntuacion: null,
+      favorito: false,
+      resenha: null
+    }).subscribe({
+      next: () => {
+        this.mensajeExito = estado === 'VISTA'
+          ? `"${pelicula.titulo}" marcada como VISTA.`
+          : `"${pelicula.titulo}" agregada a PENDIENTE.`;
+        this.cargarTodo();
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.mensajeError = err?.error?.message || 'No se pudo registrar la película.';
         this.cdr.detectChanges();
       }
     });
