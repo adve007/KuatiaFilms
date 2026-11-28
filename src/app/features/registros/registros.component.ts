@@ -29,6 +29,11 @@ import { AuthService } from '../../core/services/auth.service';
                 <span class="fav-badge" *ngIf="r.favorito">★ Favorita</span>
                 <h3>{{ r.tituloPelicula }}</h3>
                 <p class="muted">{{ r.generoPelicula }} · Dir. {{ r.directorPelicula }}</p>
+
+                <p class="puntuacion-resumen" *ngIf="r.estado === 'VISTA'">
+                  {{ r.puntuacion != null ? 'Puntuación: ' + r.puntuacion + '/5' : 'Sin puntuación' }}
+                </p>
+
                 <p class="resenha" *ngIf="r.resenha">“{{ r.resenha }}”</p>
               </div>
             </div>
@@ -265,6 +270,12 @@ import { AuthService } from '../../core/services/auth.service';
       padding: 5px 8px;
       font-size: 12px;
     }
+    .puntuacion-resumen {
+      margin: 6px 0 4px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
   `]
 })
 export class RegistrosComponent implements OnInit {
@@ -344,7 +355,7 @@ export class RegistrosComponent implements OnInit {
       usuarioId: r.usuarioId,
       peliculaId: r.peliculaId,
       estado,
-      puntuacion: r.puntuacion ?? 3,
+      puntuacion: r.puntuacion ?? null,
       favorito: r.favorito,
       resenha: r.resenha
     }).subscribe({
