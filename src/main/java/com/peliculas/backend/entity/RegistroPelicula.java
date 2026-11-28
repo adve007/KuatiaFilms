@@ -85,11 +85,11 @@ public class RegistroPelicula {
         this.resenha = null;
     }
 
-    public void calificar(int puntuacion, String resenha) {
+    public void calificar(Integer puntuacion, String resenha) {
         if (this.estado != EstadoRegistro.VISTA) {
             throw new IllegalStateException("No es posible calificar la película si no fue marcada como VISTA");
         }
-        if (puntuacion < 1 || puntuacion > 5) {
+        if (puntuacion != null && (puntuacion < 1 || puntuacion > 5)) {
             throw new IllegalArgumentException("La puntuación debe estar entre 1 y 5");
         }
         if (resenha != null && resenha.length() > 400) {

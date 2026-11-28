@@ -191,11 +191,10 @@ public class RegistroPeliculaService {
             registro.quitarDeFav();
         }
 
-        if (registro.getEstado() == EstadoRegistro.VISTA && (puntuacion != null || resenhaLimpia != null)) {
-            Integer puntEfectiva = (puntuacion != null) ? puntuacion : registro.getPuntuacion();
-            if (puntEfectiva != null) {
-                registro.calificar(puntEfectiva, resenhaLimpia);
-            }
+        if (registro.getEstado() == EstadoRegistro.VISTA
+                && (puntuacion != null || resenhaLimpia != null
+                || registro.getPuntuacion() != null || registro.getResenha() != null)) {
+            registro.calificar(puntuacion, resenhaLimpia);
         }
     }
 
