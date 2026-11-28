@@ -31,26 +31,43 @@ import { AuthService } from '../../core/services/auth.service';
                 <p class="muted">{{ r.generoPelicula }} · Dir. {{ r.directorPelicula }}</p>
                 <p class="resenha" *ngIf="r.resenha">“{{ r.resenha }}”</p>
               </div>
+            </div>
 
-              <div class="acciones-rapidas">
-                <button
-                  *ngIf="r.estado === 'PENDIENTE'"
-                  type="button"
-                  class="btn-primary sm"
-                  (click)="marcarVista(r)"
-                >
-                  Marcar VISTA
-                </button>
-                <button type="button" class="btn-secondary sm" (click)="alternarFavorito(r)">
-                  {{ r.favorito ? 'Quitar fav' : 'Favorito' }}
-                </button>
-                <button type="button" class="btn-outline sm" (click)="seleccionarParaCalificar(r)">
-                  Calificar / Reseña
-                </button>
-                <button type="button" class="btn-danger sm" (click)="eliminarRegistro(r.id)">
-                  Eliminar
-                </button>
-              </div>
+            <div class="acciones-rapidas">
+              <button
+                *ngIf="r.estado === 'PENDIENTE'"
+                type="button"
+                class="btn-primary sm"
+                (click)="marcarVista(r)"
+              >
+                Marcar VISTA
+              </button>
+
+              <button
+                *ngIf="r.estado === 'VISTA'"
+                type="button"
+                class="btn-secondary sm"
+                (click)="alternarFavorito(r)"
+              >
+                {{ r.favorito ? 'Quitar fav' : 'Favorito' }}
+              </button>
+
+              <button
+                *ngIf="r.estado === 'VISTA'"
+                type="button"
+                class="btn-secondary sm"
+                (click)="seleccionarParaCalificar(r)"
+              >
+                Calificar / Reseña
+              </button>
+
+              <button
+                type="button"
+                class="btn-danger sm"
+                (click)="eliminarRegistro(r.id)"
+              >
+                Eliminar
+              </button>
             </div>
 
             <!-- Editor inline para puntuar y reseñar si está VISTA -->
@@ -96,7 +113,6 @@ import { AuthService } from '../../core/services/auth.service';
             <h2>Recomendaciones para ti</h2>
             <p class="muted">Basadas en tus películas vistas, favoritas o mejor puntuadas.</p>
           </div>
-          <button type="button" class="btn-outline sm" (click)="cargarRecomendaciones()">Actualizar</button>
         </div>
 
         <p class="muted" *ngIf="cargandoRecomendaciones">Calculando recomendaciones...</p>
