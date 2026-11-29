@@ -1,5 +1,5 @@
 INSERT INTO usuario (nombre, nombre_usuario, email, password_hash, rol)
 VALUES
-    ('Administrador', 'admin', 'admin@peliculas.local', '$2a$10$7EqJtq98hPqEX7fNZaFWoOhi5oaeqv5h5p6a6p4x9nQ9Y8x5v6u7W', 'ADMIN'),
-    ('Usuario Demo', 'usuario', 'usuario@peliculas.local', '$2a$10$7EqJtq98hPqEX7fNZaFWoOhi5oaeqv5h5p6a6p4x9nQ9Y8x5v6u7W', 'USUARIO')
+    ('Administrador', 'admin', 'admin@peliculas.local', '$2a$10$rsEtugJogqSeFaBRQ0PJCuljH9Wft2KChB/GhB/nfmq6pYNnam71W', 'ADMIN'),
+    ('Usuario Demo', 'user1', 'user1@email.com', '$2a$10$H3wMDnfQCagiiNtZ8WihQOnszbv/xG9be/AvRmLZ.qedueErLvCLC', 'USUARIO')
     ON CONFLICT (nombre_usuario) DO NOTHING;
