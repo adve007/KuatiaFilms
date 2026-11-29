@@ -12,6 +12,8 @@ import com.peliculas.backend.exception.ReglaNegocioException;
 import com.peliculas.backend.repository.PeliculaRepository;
 import com.peliculas.backend.repository.RegistroPeliculaRepository;
 import com.peliculas.backend.repository.UsuarioRepository;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,6 +45,10 @@ public class RegistroPeliculaService {
 
     @Transactional(readOnly = true)
     public List<RegistroPeliculaResponse> listarTodos(Long usuarioId) {
+        if (usuarioId != null) {
+            validarPropietarioOAdmin(obtenerUsuario(usuarioId));
+        }
+
         List<RegistroPelicula> registros = (usuarioId != null)
                 ? registroRepository.findByUsuarioId(usuarioId)
                 : registroRepository.findAll();
@@ -54,11 +60,15 @@ public class RegistroPeliculaService {
 
     @Transactional(readOnly = true)
     public RegistroPeliculaResponse buscarPorId(Long id) {
-        return toResponse(obtenerEntidadPorId(id));
+        RegistroPelicula registro = obtenerEntidadPorId(id);
+        validarPropietarioOAdmin(registro.getUsuario());
+        return toResponse(registro);
     }
 
     public RegistroPeliculaResponse crear(RegistroPeliculaRequest request) {
         Usuario usuario = obtenerUsuario(request.usuarioId());
+        validarPropietarioOAdmin(usuario);
+
         Pelicula pelicula = peliculaService.obtenerEntidadPorId(request.peliculaId());
 
         if (registroRepository.existsByUsuarioIdAndPeliculaId(usuario.getId(), pelicula.getId())) {
@@ -76,6 +86,7 @@ public class RegistroPeliculaService {
 
     public RegistroPeliculaResponse actualizar(Long id, RegistroPeliculaRequest request) {
         RegistroPelicula registro = obtenerEntidadPorId(id);
+        validarPropietarioOAdmin(registro.getUsuario());
 
         if (!registro.getUsuario().getId().equals(request.usuarioId())
                 || !registro.getPelicula().getId().equals(request.peliculaId())) {
@@ -92,12 +103,14 @@ public class RegistroPeliculaService {
 
     public void eliminar(Long id) {
         RegistroPelicula registro = obtenerEntidadPorId(id);
+        validarPropietarioOAdmin(registro.getUsuario());
         registroRepository.delete(registro);
     }
 
     @Transactional(readOnly = true)
     public List<PeliculaResponse> recomendarParaUsuario(Long usuarioId) {
-        obtenerUsuario(usuarioId);
+        Usuario usuario = obtenerUsuario(usuarioId);
+        validarPropietarioOAdmin(usuario);
 
         List<RegistroPelicula> registrosUsuario = registroRepository.findByUsuarioId(usuarioId);
         Set<Long> idsYaRegistrados = new HashSet<>();
@@ -152,6 +165,20 @@ public class RegistroPeliculaService {
         return resultado.stream()
                 .map(peliculaService::toResponse)
                 .toList();
+    }
+
+    private void validarPropietarioOAdmin(Usuario propietario) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated() || auth.getName() == null) {
+            return;
+        }
+
+        boolean esAdmin = auth.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+
+        if (!esAdmin && !auth.getName().equals(propietario.getNombreUsuario())) {
+            throw new ReglaNegocioException("No tienes permiso para acceder o modificar registros de otro usuario");
+        }
     }
 
     private void validarConsistenciaEstadoYCalificacion(
