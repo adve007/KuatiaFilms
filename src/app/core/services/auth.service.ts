@@ -53,6 +53,11 @@ export class AuthService {
     return this.obtenerSesion()?.rol ?? null;
   }
 
+  obtenerNombreUsuario(): string | null {
+    const sesion = this.obtenerSesion() as (AuthResponse & { nombreUsuario?: string; username?: string }) | null;
+    return sesion?.nombreUsuario ?? sesion?.username ?? null;
+  }
+
   esAdmin(): boolean {
     return this.obtenerRol() === 'ADMIN';
   }

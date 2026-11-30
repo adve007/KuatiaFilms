@@ -1,9 +1,7 @@
-
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from './core/services/auth.service';
-
 
 @Component({
   selector: 'app-root',
@@ -19,7 +17,15 @@ import { AuthService } from './core/services/auth.service';
         <a routerLink="/diario" routerLinkActive="active">Diario</a>
         <a routerLink="/recomendaciones" routerLinkActive="active">Recomendaciones</a>
       </div>
-      <button type="button" class="btn-logout" (click)="cerrarSesion()">Salir</button>
+      <div class="user-section">
+        <span class="user-badge" *ngIf="authService.obtenerNombreUsuario()">
+          {{ authService.obtenerNombreUsuario() }}
+        </span>
+        <span class="role-badge" *ngIf="authService.obtenerRol()">
+          {{ authService.obtenerRol() }}
+        </span>
+        <button type="button" class="btn-logout" (click)="cerrarSesion()">Salir</button>
+      </div>
     </nav>
     <main>
       <router-outlet />
@@ -49,6 +55,26 @@ import { AuthService } from './core/services/auth.service';
     .nav-links a.active {
       background: #2563eb;
       color: #fff;
+    }
+    .user-section {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .user-badge {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #f8fafc;
+    }
+    .role-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.22);
+      color: #93c5fd;
+      border: 1px solid #3b82f6;
     }
     .btn-logout {
       background: #334155;
