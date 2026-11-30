@@ -11,12 +11,12 @@ import { AuthService } from '../../core/services/auth.service';
   template: `
     <div class="page">
       <h1>Diario</h1>
-      <p class="muted">Cronología de tus películas registradas (sin reseña).</p>
+      <p class="muted">Cronología de tus películas vistas (sin reseña).</p>
 
       <p class="muted" *ngIf="cargando">Cargando diario...</p>
 
       <div class="diario-lista" *ngIf="!cargando">
-        <div class="diario-fila" *ngFor="let r of registrosOrdenados">
+        <div class="diario-fila" *ngFor="let r of registrosVistosOrdenados">
           <div class="fecha-bloque">
             <span class="mes-anho">{{ formatearMesAnho(r.fechaActualizacion) }}</span>
             <span class="dia">{{ formatearDia(r.fechaActualizacion) }}</span>
@@ -35,8 +35,8 @@ import { AuthService } from '../../core/services/auth.service';
           </div>
         </div>
 
-        <p class="muted" *ngIf="registrosOrdenados.length === 0">
-          Todavía no tienes registros en tu diario.
+        <p class="muted" *ngIf="registrosVistosOrdenados.length === 0">
+          Todavía no tienes películas vistas en tu diario.
         </p>
       </div>
     </div>
@@ -86,12 +86,14 @@ export class DiarioComponent implements OnInit {
     });
   }
 
-  get registrosOrdenados(): RegistroPelicula[] {
-    return [...this.registros].sort((a, b) => {
-      const fa = a.fechaActualizacion ? new Date(a.fechaActualizacion).getTime() : 0;
-      const fb = b.fechaActualizacion ? new Date(b.fechaActualizacion).getTime() : 0;
-      return fb - fa;
-    });
+  get registrosVistosOrdenados(): RegistroPelicula[] {
+    return this.registros
+      .filter((r) => r.estado === 'VISTA')
+      .sort((a, b) => {
+        const fa = a.fechaActualizacion ? new Date(a.fechaActualizacion).getTime() : 0;
+        const fb = b.fechaActualizacion ? new Date(b.fechaActualizacion).getTime() : 0;
+        return fb - fa;
+      });
   }
 
   private parseFecha(raw?: string | null): Date | null {
