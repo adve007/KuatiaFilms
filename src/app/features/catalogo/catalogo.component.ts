@@ -6,7 +6,6 @@ import { PeliculaService } from '../../core/services/pelicula.service';
 import { RegistroService } from '../../core/services/registro.service';
 import { AuthService } from '../../core/services/auth.service';
 
-
 @Component({
   selector: 'app-catalogo',
   standalone: true,
@@ -84,8 +83,8 @@ import { AuthService } from '../../core/services/auth.service';
         <article class="card" *ngFor="let p of peliculasFiltradas">
           <div class="card-top">
             <div class="tags-row">
-            <span class="badge" *ngFor="let gen of separarGeneros(p.genero)">{{ gen }}</span>
-          </div>
+              <span class="badge" *ngFor="let gen of separarGeneros(p.genero)">{{ gen }}</span>
+            </div>
             <span class="muted">{{ p.anho }} · {{ p.duracionMin }} min</span>
           </div>
           <h3>{{ p.titulo }}</h3>
@@ -209,14 +208,6 @@ import { AuthService } from '../../core/services/auth.service';
     button { cursor: pointer; border-radius: 7px; font-size: 0.88rem; border: none; }
     .btn-primary { background: #2563eb; color: #fff; padding: 0.6rem 1rem; font-weight: 600; }
     .btn-secondary { background: #334155; color: #f8fafc; padding: 0.55rem 0.9rem; }
-    .btn-outline {
-      flex: 1;
-      background: transparent;
-      color: #e2e8f0;
-      border: 1px solid #475569;
-      padding: 0.45rem 0.6rem;
-    }
-    .btn-outline:hover { background: #0f172a; }
     .btn-danger { background: #dc2626; color: #fff; padding: 0.45rem 0.75rem; }
     .sm { padding: 0.35rem 0.65rem; font-size: 0.8rem; }
     .mensaje {
@@ -246,9 +237,7 @@ import { AuthService } from '../../core/services/auth.service';
       border-color: #00e054;
       color: #4df58b;
     }
-
     .tags-row { display: flex; flex-wrap: wrap; gap: 0.3rem; }
-    
     .mensaje.ok { background: rgba(22, 163, 74, 0.18); border: 1px solid #22c55e; color: #bbf7d0; }
     .mensaje.error { background: rgba(239, 68, 68, 0.18); border: 1px solid #ef4444; color: #fecaca; }
   `]
@@ -257,7 +246,6 @@ export class CatalogoComponent implements OnInit {
   private readonly peliculaService = inject(PeliculaService);
   private readonly registroService = inject(RegistroService);
   readonly authService = inject(AuthService);
-
   private readonly cdr = inject(ChangeDetectorRef);
 
   peliculas: Pelicula[] = [];
@@ -288,7 +276,6 @@ export class CatalogoComponent implements OnInit {
       .filter((g) => g.length > 0);
   }
 
-  //generos individuales en el desplegable y filtro del catalogo
   get generosDisponibles(): string[] {
     const mapa = new Map<string, string>();
     for (const p of this.peliculas) {
@@ -319,18 +306,19 @@ export class CatalogoComponent implements OnInit {
   }
 
   cargarPeliculas(): void {
+    this.cargando = true;
     this.peliculaService.listar().subscribe({
-    next: (data) => {
-      this.peliculas = data;
-      this.cargando = false;
-      this.cdr.detectChanges();
-    },
-    error: (err) => {
-      this.cargando = false;
-      this.mensajeError = err?.error?.message || 'Error al cargar el catálogo';
-      this.cdr.detectChanges();
-    }
-  });
+      next: (data) => {
+        this.peliculas = data;
+        this.cargando = false;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.cargando = false;
+        this.mensajeError = err?.error?.message || 'Error al cargar el catálogo';
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   cargarRegistrosUsuario(): void {
@@ -365,7 +353,6 @@ export class CatalogoComponent implements OnInit {
     this.procesandoPeliculaId = pelicula.id;
     const existente = this.obtenerRegistroDePelicula(pelicula.id);
 
-    // Si ya está en ese mismo estado, se quita el registro (toggle off)
     if (existente && existente.estado === estadoObjetivo) {
       this.registroService.eliminar(existente.id).subscribe({
         next: () => {
@@ -383,7 +370,6 @@ export class CatalogoComponent implements OnInit {
       return;
     }
 
-    // Si ya existía con el otro estado (ej. PENDIENTE -> VISTA), pasa al último elegido
     if (existente) {
       this.registroService.actualizar(existente.id, {
         usuarioId: existente.usuarioId,
@@ -410,7 +396,6 @@ export class CatalogoComponent implements OnInit {
       return;
     }
 
-    // Si no existía, lo crea con puntuacion en null (sin puntaje por defecto)
     this.registroService.crear({
       usuarioId,
       peliculaId: pelicula.id,
@@ -477,20 +462,20 @@ export class CatalogoComponent implements OnInit {
       ? this.peliculaService.actualizar(this.editandoId, payload)
       : this.peliculaService.crear(payload);
 
-  request$.subscribe({
-    next: () => {
-      this.guardandoPelicula = false;
-      this.mensajeExito = this.editandoId !== null ? 'Película actualizada.' : 'Película creada en el catálogo.';
-      this.cancelarFormulario();
-      this.cargarPeliculas();
-      this.cdr.detectChanges();
-    },
-    error: (err) => {
-      this.guardandoPelicula = false;
-      this.mensajeError = err?.error?.message || 'No se pudo guardar la película (verifica permisos de ADMIN o datos).';
-      this.cdr.detectChanges();
-    }
-  });
+    request$.subscribe({
+      next: () => {
+        this.guardandoPelicula = false;
+        this.mensajeExito = this.editandoId !== null ? 'Película actualizada.' : 'Película creada en el catálogo.';
+        this.cancelarFormulario();
+        this.cargarPeliculas();
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.guardandoPelicula = false;
+        this.mensajeError = err?.error?.message || 'No se pudo guardar la película (verifica permisos de ADMIN o datos).';
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   eliminarPelicula(id: number): void {
@@ -502,31 +487,6 @@ export class CatalogoComponent implements OnInit {
       },
       error: (err) => {
         this.mensajeError = err?.error?.message || 'No se pudo eliminar la película.';
-      }
-    });
-  }
-
-  agregarARegistro(pelicula: Pelicula, estado: EstadoRegistro): void {
-    this.limpiarMensajes();
-    const usuarioId = this.authService.obtenerUsuarioId();
-    if (!usuarioId) {
-      this.mensajeError = 'No se encontró el usuario activo.';
-      return;
-    }
-
-    this.registroService.crear({
-      usuarioId,
-      peliculaId: pelicula.id,
-      estado,
-      puntuacion: estado === 'VISTA' ? 3 : null,
-      favorito: false,
-      resenha: null
-    }).subscribe({
-      next: () => {
-        this.mensajeExito = `"${pelicula.titulo}" agregada a Mis Películas como ${estado}.`;
-      },
-      error: (err) => {
-        this.mensajeError = err?.error?.message || 'No se pudo registrar la película (quizás ya esté registrada).';
       }
     });
   }
