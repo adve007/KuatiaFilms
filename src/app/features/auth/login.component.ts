@@ -11,7 +11,7 @@ import { AuthService } from '../../core/services/auth.service';
   template: `
     <div class="auth-container">
       <div class="auth-card">
-        <h2>CineTracker</h2>
+        <h2>KuatiaFilms</h2>
         <p class="subtitle">
           {{ modoRegistro ? 'Crea tu cuenta para gestionar películas' : 'Inicia sesión para continuar' }}
         </p>

@@ -9,11 +9,11 @@ import { RecomendacionesComponent } from './features/seguimiento/recomendaciones
 
 export const routes: Routes = [
   { path: '', redirectTo: 'catalogo', pathMatch: 'full' },
-  { path: 'login', component: LoginComponent },
-  { path: 'catalogo', component: CatalogoComponent, canActivate: [authGuard] },
-  { path: 'mis-peliculas', component: MisPeliculasComponent, canActivate: [authGuard] },
-  { path: 'pendientes', component: PendientesComponent, canActivate: [authGuard] },
-  { path: 'diario', component: DiarioComponent, canActivate: [authGuard] },
-  { path: 'recomendaciones', component: RecomendacionesComponent, canActivate: [authGuard] },
+  { path: 'login', component: LoginComponent, title: 'Iniciar sesión • KuatiaFilms' },
+  { path: 'catalogo', component: CatalogoComponent, canActivate: [authGuard], title: 'Catálogo • KuatiaFilms' },
+  { path: 'mis-peliculas', component: MisPeliculasComponent, canActivate: [authGuard], title: 'Mis Películas • KuatiaFilms' },
+  { path: 'pendientes', component: PendientesComponent, canActivate: [authGuard], title: 'Pendientes • KuatiaFilms' },
+  { path: 'diario', component: DiarioComponent, canActivate: [authGuard], title: 'Diario • KuatiaFilms' },
+  { path: 'recomendaciones', component: RecomendacionesComponent, canActivate: [authGuard], title: 'Recomendaciones • KuatiaFilms' },
   { path: '**', redirectTo: 'catalogo' }
 ];

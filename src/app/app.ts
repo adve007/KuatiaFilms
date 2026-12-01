@@ -9,7 +9,7 @@ import { AuthService } from './core/services/auth.service';
   imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive],
   template: `
     <nav class="navbar" *ngIf="authService.estaAutenticado()">
-      <div class="brand">CineTrack</div>
+      <div class="brand">KuatiaFilms</div>
       <div class="nav-links">
         <a routerLink="/catalogo" routerLinkActive="active">Catálogo</a>
         <a routerLink="/mis-peliculas" routerLinkActive="active">Mis Películas</a>

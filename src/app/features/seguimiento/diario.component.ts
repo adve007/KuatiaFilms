@@ -11,7 +11,7 @@ import { AuthService } from '../../core/services/auth.service';
   template: `
     <div class="page">
       <h1>Diario</h1>
-      <p class="muted">Cronología de tus películas vistas (sin reseña).</p>
+      <p class="muted">Cronología de tus películas vistas.</p>
 
       <p class="muted" *ngIf="cargando">Cargando diario...</p>
 
