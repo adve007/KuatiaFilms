@@ -6,11 +6,13 @@ Aplicación web desacoplada para gestionar películas pendientes y vistas, calif
 
 Para ejecutar el proyecto se necesita tener instalado:
 
-* **Java JDK 21**
+* **Java JDK 21** (verificar con `java -version` y `javac -version`)
 * **Maven 3.9+** (o el wrapper `./mvnw` incluido en el proyecto)
 * **PostgreSQL 18.x**
 * **Node.js 24 LTS** y **npm**
 * **Git**
+
+> **Nota para Windows:** Si tienes varias versiones de Java instaladas (por ejemplo JDK 17 y JDK 21), asegúrate de que la variable de entorno `JAVA_HOME` apunte a la carpeta raíz del JDK 21 (ej. `C:\Program Files\Java\jdk-21.0.12.1`) y que `%JAVA_HOME%\bin` esté al inicio de `Path` antes de abrir la terminal.
 
 ## Stack tecnológico
 
@@ -58,14 +60,22 @@ No es necesario ejecutar scripts SQL, al arrancar el backend, Flyway aplicará a
 
 ### 3. Ejecutar el backend (Spring Boot)
 
-Entra a la carpeta del backend y levanta la aplicación con Maven
+Entra a la carpeta del backend y levanta la aplicación con Maven Wrapper
+
+- **En Git Bash / Linux / macOS:**
 
 ```bash
 cd backend
 ./mvnw spring-boot:run
 ```
 
-En Windows CMD/PowerShell puedes usar `mvnw.cmd spring-boot:run`.
+- **En Windows (CMD):**
+
+```cmd
+cd backend
+mvnw.cmd spring-boot:run
+```` 
+   
 
 * **API REST:** `http://localhost:8080`
 * **Swagger UI:** `http://localhost:8080/swagger-ui/index.html`
